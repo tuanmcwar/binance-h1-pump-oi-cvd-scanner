@@ -1,0 +1,1 @@
+{"name":"binance-h1-pump-oi-cvd-scanner","version":"1.1.0","private":true,"type":"module","engines":{"node":">=22.13.0"},"scripts":{"start":"node --env-file=.env src/index.js","scan":"node --env-file=.env src/index.js --once","test":"node --test"}}
