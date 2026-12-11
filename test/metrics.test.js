@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HOUR} from '../src/config.js';
-import {getCandle,priceChange,cvdMetrics,oiMetrics,matchingCases,isCvdCandidate,targetAt} from '../src/metrics.js';
+import {getCandle,priceChange,cvdMetrics,oiMetrics,targetAt} from '../src/metrics.js';
 const t=Date.UTC(2026,11,8,6);
 const row=(time,delta=100,open=100,close=112,volume=1000)=>[time,String(open),'120','99',String(close),'10',time+HOUR-1,String(volume),50,'5',String((volume+delta)/2),'0'];
-const config={price:10,oi:10,cvd1:50,cvd2:100};
 test('only exact closed H1 candle, price',()=>{
  assert.equal(priceChange(getCandle([row(t-HOUR),row(t),row(t+HOUR)],t)),12);
  assert.equal(getCandle([row(t+HOUR)],t),null);
@@ -25,17 +24,6 @@ test('OI quantity exact open & close boundary, not USDT value',()=>{
  const data=[{timestamp:t,sumOpenInterest:'1000',sumOpenInterestValue:'9000'},{timestamp:t+HOUR,sumOpenInterest:'1150',sumOpenInterestValue:'30000'},{timestamp:t+2*HOUR,sumOpenInterest:'999'}];
  assert.deepEqual(oiMetrics(data,t),{before:1000,after:1150,delta:150,change:15});
  assert.equal(oiMetrics([data[0],{...data[1],timestamp:t+HOUR-1}],t),null);
-});
-test('strict thresholds and two independent cases (including OI N/A)',()=>{
- const scenarios=[
-  [10,20,200,[]],[11,10,50,[]],[11,11,50,[]],[11,10,100,[]],
-  [11,11,50.01,[1]],[11,11,100,[1]],[11,11,100.01,[1,2]],
-  [11,-15,100.01,[2]],[11,0,150,[2]],[11,null,150,[2]],
-  [11,null,75,[]],[11,11,null,[]],[11,11,-200,[]]
- ];
- for(const [price,oi,cvd,want] of scenarios)assert.deepEqual(matchingCases(price,oi,cvd,config),want);
- assert.equal(isCvdCandidate(50,config),false);
- assert.equal(isCvdCandidate(50.01,config),true);
 });
 test('hour schedule with 30 second delay',()=>{
  assert.equal(targetAt(t+HOUR+29999,30000),t-HOUR);

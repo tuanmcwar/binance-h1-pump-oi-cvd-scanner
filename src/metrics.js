@@ -8,6 +8,7 @@ export function getCandle(rows,start){
  if(open<=0||close<=0||volume<0||buy<0||buy>volume+1e-8*Math.max(1,volume))return null;
  return {start,open,close,volume,buy:Math.min(buy,volume),delta:2*Math.min(buy,volume)-volume};
 }
+export function deltaVolumePercent(c){return c.volume>0?100*c.delta/c.volume:null;}
 export function priceChange(c){return 100*(c.close-c.open)/c.open;}
 export function cvdMetrics(rows,start,baseline){
  const current=getCandle(rows,start);
@@ -27,16 +28,5 @@ export function oiMetrics(rows,start){
  const before=at(start),after=at(start+HOUR);
  if(before===null||after===null||before<=0||after<0)return null;
  return {before,after,delta:after-before,change:100*(after-before)/before};
-}
-const above=(value,threshold)=>Number.isFinite(value)&&value-threshold>1e-9;
-export function matchingCases(price,oi,cvd,cfg){
- if(!above(price,cfg.price))return [];
- const cases=[];
- if(above(oi,cfg.oi)&&above(cvd,cfg.cvd1))cases.push(1);
- if(above(cvd,cfg.cvd2))cases.push(2);
- return cases;
-}
-export function isCvdCandidate(cvd,cfg){
- return above(cvd,Math.min(cfg.cvd1,cfg.cvd2));
 }
 export function targetAt(now,delay){return Math.floor((now-delay)/HOUR)*HOUR-HOUR;}

@@ -1,11 +1,8 @@
 # Binance H1 Pump + OI + CVD Scanner
 
-Bot riêng, tự quét các hợp đồng Binance USDⓈ-M đang TRADING / PERPETUAL / quote USDT / margin USDT. Cảnh báo khi đạt ít nhất một trong hai trường hợp:
-- TH1: Price > 10%, OI > 10%, CVD > 50%.
-- TH2: Price > 10%, CVD > 100%, OI bất kỳ (kể cả âm hoặc N/A nếu API thiếu).
-- Mọi ngưỡng đều là lớn hơn nghiêm ngặt. Nếu đạt cả TH1 và TH2 thì chỉ gửi một tin, ghi rõ cả hai.
-- CVD_CASE1_PERCENT=50 và CVD_CASE2_PERCENT=100 thay cho CVD_CHANGE_PERCENT cũ.
-- Báo cáo giữ Price/OI/CVD Change, giá Close, Volume Delta H1, Volume H1, Taker Buy/Sell, Delta / Volume; bỏ giá Open, OI Delta, CVD trước/sau.
+Bot quét các hợp đồng Binance USDⓈ-M đang TRADING / PERPETUAL / quote USDT / margin USDT. Bot cảnh báo khi cùng một nến H1 đã đóng có giá tăng **trên 10%** và **Delta / Volume từ +5% trở lên hoặc từ −5% trở xuống**. Chỉnh ngưỡng bằng `PRICE_CHANGE_PERCENT` và `DELTA_VOLUME_PERCENT`.
+
+Báo cáo gồm Price/OI/CVD Change, giá Close, Volume Delta H1, Volume H1, Taker Buy/Sell và Delta / Volume. Các dòng Price/OI/CVD Change trên 10% có ✅ và được in đậm trên Telegram. Các dòng còn lại có ❌, kể cả khi thiếu dữ liệu. Taker Buy trên 52% có ﹙🚀﹚ và Taker Sell trên 52% có ﹙🔻﹚. Phần trăm của bên vượt 52% được in đậm. Dòng Delta / Volume được in đậm trên Telegram, có 【⭐】 khi trên +5% và 【⭐⭐⭐⭐⭐】 khi trên +10%.
 
 ## Chạy Windows / VS Code
 
@@ -31,13 +28,13 @@ Volume Delta H1 (USDT) = 2*taker buy quote asset volume - quote asset volume.
 Taker Buy% = 100 * taker buy quote asset volume / quote asset volume; Taker Sell% = 100 - Taker Buy%; Delta / Volume% = 100 * Volume Delta / Volume H1.
 CVD trước = tổng Delta của 100 nến H1 đóng liên tiếp trước nến tín hiệu. CVD sau = CVD trước + Delta H1 mới (cùng điểm bắt đầu).
 CVD% = (CVD sau - CVD trước)/abs(CVD trước)*100.
-Nếu CVD trước âm thì vẫn có thể tăng (ví dụ -100K → -80K là +20% theo quy ước này). Nếu CVD trước bằng 0/gần 0 do sai số máy tính, hoặc thiếu 100 nến, bỏ qua. CVD% phụ thuộc mốc tích lũy; không phải xác suất, không phải % thay đổi Taker Buy, và có thể rất lớn khi baseline nhỏ. CVD_BASELINE_CANDLES chỉnh được.
+Nếu CVD trước âm thì vẫn có thể tăng (ví dụ -100K → -80K là +20% theo quy ước này). Nếu CVD trước bằng 0/gần 0 do sai số máy tính, hoặc thiếu lịch sử nến, báo cáo hiển thị CVD là N/A. CVD% phụ thuộc mốc tích lũy; không phải xác suất, không phải % thay đổi Taker Buy, và có thể rất lớn khi baseline nhỏ. CVD_BASELINE_CANDLES chỉnh được.
 
 ## Hoạt động
 
-- Lấy kline cho toàn bộ symbol, lọc Giá rồi CVD; chỉ gọi API OI cho ứng viên để giảm số request.
+- Lấy kline cho toàn bộ symbol, lọc theo Giá và Delta / Volume; chỉ lấy OI cho các mã đủ điều kiện để hiển thị trong báo cáo.
 - Giới hạn concurrency và requests/second; HTTP 429 chờ trước khi tiếp tục, HTTP 418 dừng gửi request Binance cho đến khi khởi động lại sau khi hết ban.
-- Retry tối đa 3 lượt cho coin gặp lỗi API hoặc thiếu nến/OI; những coin thiếu lịch sử CVD không báo. TH2 vẫn cảnh báo với OI N/A nếu hết số lượt thử mà thiếu OI.
+- Retry tối đa 3 lượt cho coin gặp lỗi API hoặc thiếu nến tín hiệu. Cảnh báo vẫn được gửi khi OI hoặc CVD không có dữ liệu.
 - Chống trùng theo chat + coin + thời gian mở nến. data/sent.json lưu các tin đã được Telegram xác nhận. Không xóa file này nếu muốn giữ chống trùng sau restart. Nếu Telegram đã nhận nhưng kết nối bị ngắt trước khi trả xác nhận, gửi lại sau restart có thể trùng.
 - Một instance trên mỗi thư mục dự án; nếu bị treo lock sau sự cố, kiểm tra PID trước khi xóa data/scanner.lock.
 - Scanner không đặt lệnh, không cần API key Binance.

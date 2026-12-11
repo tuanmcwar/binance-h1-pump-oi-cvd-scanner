@@ -49,10 +49,10 @@ export const klines=(symbol,start,baseline)=>binance('/fapi/v1/klines',{
  symbol,interval:'1h',startTime:start-baseline*3600000,endTime:start+3600000-1,limit:baseline+1});
 export const oiHistory=(symbol,start)=>binance('/futures/data/openInterestHist',{
  symbol,period:'1h',startTime:start,endTime:start+3600000+1,limit:5});
-export async function telegram(text,markup){
+export async function telegram(text,markup,{parseMode}={}){
  if(cfg.dry)return;
  const url='https://api.telegram.org/bot'+cfg.token+'/sendMessage';
- const body={chat_id:cfg.chat,text,...(markup?{reply_markup:markup}:{})};
+ const body={chat_id:cfg.chat,text,...(parseMode?{parse_mode:parseMode}:{}),...(markup?{reply_markup:markup}:{})};
  try{await call(url,{body});}
  catch(e){if(e.status!==429)throw e;await sleep(Math.max(1,e.retryAfter||1)*1000);await call(url,{body});}
 }

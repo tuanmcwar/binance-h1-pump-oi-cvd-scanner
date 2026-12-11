@@ -12,8 +12,7 @@ async function wait(ms){while(ms>0&&!stop){const n=Math.min(ms,1000);await sleep
 try{
  release=await lock();await init();
  console.log('🟢 H1 Pump + OI + CVD Scanner | '+(cfg.dry?'DRY RUN':'TELEGRAM')+' | closed candles only');
- console.log('TH1: Price > '+cfg.price+'% | OI > '+cfg.oi+'% | CVD > '+cfg.cvd1+'%');
- console.log('TH2: Price > '+cfg.price+'% | OI bất kỳ | CVD > '+cfg.cvd2+'% | '+cfg.baseline+' nến baseline');
+ console.log('Price > '+cfg.price+'% | |Delta / Volume| ≥ '+cfg.deltaVolume+'%');
  let last=null;
  while(!stop){
   try{

@@ -10,8 +10,8 @@ if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||ur
 export const cfg={
  base:url.origin,token:(e.TELEGRAM_BOT_TOKEN||'').trim(),chat:(e.TELEGRAM_CHAT_ID||'').trim(),
  timezone:e.TIMEZONE||'Asia/Ho_Chi_Minh',
- price:n('PRICE_CHANGE_PERCENT',10,0,10000),oi:n('OI_CHANGE_PERCENT',10,0,10000),
- cvd1:n('CVD_CASE1_PERCENT',50,0,1000000),cvd2:n('CVD_CASE2_PERCENT',100,0,1000000),
+ price:n('PRICE_CHANGE_PERCENT',10,0,10000),
+ deltaVolume:n('DELTA_VOLUME_PERCENT',5,0,100),
  baseline:n('CVD_BASELINE_CANDLES',100,1,100,true),
  delay:n('SCAN_DELAY_SECONDS',30,0,3599,true)*1000,
  startup:b('SCAN_ON_START',true),concurrency:n('CONCURRENCY',8,1,20,true),
